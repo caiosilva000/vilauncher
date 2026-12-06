@@ -876,12 +876,12 @@ mod tests {
     #[test]
     fn the_last_error_line_with_an_escaped_exe_path_is_scrubbed() {
         // Issue #386: the line above was scrubbed, the final `ERROR:` line (a debug print of
-        // the program's path, backslashes doubled) kept `Serha`. Windows makes the profile
+        // the program's path, backslashes doubled) kept `Mirko`. Windows makes the profile
         // folder from the first letters of a Microsoft account, so USERNAME may not match it.
-        let line = r#"ERROR: "C:\\Users\\Serha\\AppData\\Local\\VILauncher\\target\\git-c53380173b060f151679f84280c4a5fe\\release\\larp.exe" ended with exit code: 1"#;
+        let line = r#"ERROR: "C:\\Users\\Mirko\\AppData\\Local\\VILauncher\\target\\git-c53380173b060f151679f84280c4a5fe\\release\\larp.exe" ended with exit code: 1"#;
         let workspace = vec![
-            r"C:\Users\Serha\AppData\Local\VILauncher".to_string(),
-            "Serhat".to_string(),
+            r"C:\Users\Mirko\AppData\Local\VILauncher".to_string(),
+            "Mirkos".to_string(),
         ];
         assert_eq!(
             scrub(line, &workspace),
@@ -889,21 +889,21 @@ mod tests {
         );
         // Nothing known about this PC: the home folder's name still goes.
         let unknown = scrub(line, &[]);
-        assert!(!unknown.contains("Serha"), "{unknown}");
+        assert!(!unknown.contains("Mirko"), "{unknown}");
         assert!(
             unknown.starts_with(r#"ERROR: "C:\\Users\\<private>\\AppData"#),
             "{unknown}"
         );
         // Through the whole report too.
         let log = vec![
-            r"Error: no replacement shaders: C:\Users\Serha\AppData\Local\VILauncher\target\shader-replace".to_string(),
+            r"Error: no replacement shaders: C:\Users\Mirko\AppData\Local\VILauncher\target\shader-replace".to_string(),
             line.to_string(),
         ];
         let mut f = facts(&log, "owner/larp");
         f.private = workspace;
         let report = make(&f);
-        assert!(!report.text.contains("Serha"), "{}", report.text);
-        assert!(!report.launcher_url.contains("Serha"));
+        assert!(!report.text.contains("Mirko"), "{}", report.text);
+        assert!(!report.launcher_url.contains("Mirko"));
     }
 
     #[test]
